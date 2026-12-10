@@ -23,3 +23,10 @@ QC medians show horror/tense are low-frequency drones (centroid ~0.9-1.1 kHz, ~5
 - Added class `neutral_low` (calm low-register drones/pads) as a spectrally matched control.
 - Primary contrasts for H1, H2 and H3 are now horror vs tense and horror vs `neutral_low`. Horror vs the original `neutral` is secondary/exploratory.
 - Everything else unchanged.
+
+## Amendment 2 (2026-12-10): made after generic-feature QC, before any hypothesis feature was computed
+Amendment 1's `neutral_low` class did not achieve spectral matching (centroid ~2.2 kHz, n=22). It is superseded by `neutral_matched`:
+- Pool = `neutral` + `neutral_low`. Each horror clip is matched 1:1, greedy nearest-neighbour without replacement, on log10 centroid, log10 rolloff and log10(low-energy fraction + 0.001), standardized by the horror SD (Euclidean distance).
+- Caliper = the largest in {0.25, 0.5, 0.75, 1.0, 1.5} with max |SMD| <= 0.1 on the matching features.
+- Primary contrasts: horror(matched subset) vs `neutral_matched`, and horror vs tense. Original `neutral` stays secondary/exploratory.
+- If matched n < 40, the horror vs neutral contrast is reported as underpowered/exploratory; the rule is not loosened.
