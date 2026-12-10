@@ -1,0 +1,19 @@
+# Acoustics of Fear
+Explainable audio analysis of what makes horror sound scary. Data: Freesound CC0/CC-BY previews (see meta/attributions.csv).
+
+## Pre-registered hypotheses (written before any acoustic EDA)
+- **H1 (roughness):** horror > tense > neutral in 30-150 Hz amplitude-modulation power ratio (roughness proxy).
+- **H2 (spectral instability):** horror has higher spectral-flux variance and 2-5 kHz energy than tense.
+- **H3 (explainability tax):** interpretable features separate horror from non-horror (tense+neutral) above chance under uploader-grouped CV, within 10 balanced-accuracy points of CLAP/PANNs embeddings.
+- **Positive control (not a hypothesis):** screams > neutral speech on roughness. If this fails, the feature is broken.
+
+## Analysis plan
+- Unit = one 5 s clip (loudest window, LUFS -23, 22.05 kHz mono). Primary features frozen: roughness, spectral flux mean/var, 2-5 kHz energy, f0 jump rate, HNR, crest factor, loudness range.
+- Primary family = H1 + H2 contrasts (horror vs tense, horror vs neutral). Effect sizes (Cliff's delta) with 10,000-resample bootstrap 95% CIs; permutation tests; Holm correction across the family.
+- Classification: StratifiedGroupKFold (groups = Freesound uploader, k=5), metric = balanced accuracy, chance from label-permutation null. Logistic regression and EBM vs CLAP embeddings.
+- Clip QC (00_data): within-class robust-z outlier flags on generic spectral features (centroid, rolloff, flatness, ZCR, <200 Hz fraction) plus informal listening. No hypothesis features (roughness, flux, 2-5 kHz, f0, HNR) are computed in 00_data.
+- Anything not listed here is exploratory and will be labelled exploratory.
+- Negative results will be reported.
+
+## Known limitations
+128 kbps MP3 previews (same for all classes); relevance-ranked retrieval from Freesound; class labels are uploader-assigned and only informally screened; clips under 5 s excluded.
