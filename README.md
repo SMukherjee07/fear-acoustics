@@ -38,3 +38,12 @@ Amendment 1's `neutral_low` class did not achieve spectral matching (centroid ~2
 - Purified controls: own depth AUC(scream>speech) 0.487 [0.34, 0.64]; MoSQITo own AUC 0.163; rho(depth, MoSQITo) 0.396 [0.13, 0.62] on 56 clips. Positive control PREMISE FAILED: the Daniel-Weber model (MoSQITo) itself rates speech rougher than screams in this sample, so scream>speech is not a valid check; it is dropped. Gate rests on A0 (synthetic truth).
 - Claim downgrade: A2 (rho >= 0.6) was NOT met on the purified controls either, so the feature is reported as a 30-150 Hz amplitude-modulation depth proxy moderately correlated with Daniel-Weber roughness, not as validated psychoacoustic roughness.
 - Every variant tried on the controls is listed above.
+
+## Amendment 4 (2026-12-10): features and confirmatory analysis frozen BEFORE any hypothesis feature is computed on horror/tense/neutral clips
+- Code: fearlib/features.py (sha256 70ad6e7a9cd2) and fearlib/roughness.py (sha256 3e0d530a1098), tested on synthetic signals only.
+- Primary features: `rough_depth` (H1; 30-150 Hz amplitude-modulation depth proxy, see Amendment 3), `flux_var` (H2; time-variance of level-invariant spectral flux, silent frames gated), `band_2_5k` (H2; fraction of spectral power in 2-5 kHz).
+- Secondary/exploratory (reported, not in the confirmatory family): `rough_ratio`, `flux_mean`, `f0_jump_rate` (pitch steps >1 semitone per 23 ms frame, periodic clips only), `hnr_db`, `crest_db`, `loudness_range`.
+- Primary family = 3 features x 2 contrasts = 6 two-sided tests: horror (all) vs tense (all); horror (the 79 matched clips) vs neutral_matched (their matched controls, meta/matched_controls.csv). Predicted direction: horror higher on every feature.
+- Effect size: Cliff's delta (2*AUC-1) with 95% uploader-cluster bootstrap CI (5000 resamples). p-values: clip-level permutation test (20000 permutations, two-sided), Holm-corrected across the six.
+- A contrast counts as SUPPORTED only if Holm p < 0.05 AND the bootstrap CI excludes 0 AND the sign is as predicted. Otherwise it is reported as not supported (negative results are published). Sensitivity: repeat excluding clipped clips (clip_frac > 0.005).
+- Everything not listed here is exploratory and will be labelled exploratory.
