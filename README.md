@@ -17,3 +17,9 @@ Explainable audio analysis of what makes horror sound scary. Data: Freesound CC0
 
 ## Known limitations
 128 kbps MP3 previews (same for all classes); relevance-ranked retrieval from Freesound; class labels are uploader-assigned and only informally screened; clips under 5 s excluded.
+
+## Amendment 1 (2026-12-10): made after generic-feature QC, before any hypothesis feature was computed
+QC medians show horror/tense are low-frequency drones (centroid ~0.9-1.1 kHz, ~55% of energy <200 Hz) while the original `neutral` class is brighter (centroid ~1.6 kHz, 18% <200 Hz), so horror-vs-neutral is confounded with spectral balance. Changes:
+- Added class `neutral_low` (calm low-register drones/pads) as a spectrally matched control.
+- Primary contrasts for H1, H2 and H3 are now horror vs tense and horror vs `neutral_low`. Horror vs the original `neutral` is secondary/exploratory.
+- Everything else unchanged.
