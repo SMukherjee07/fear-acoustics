@@ -74,3 +74,28 @@ Amendment 1's `neutral_low` class did not achieve spectral matching (centroid ~2
 - Diagnostics on scream/speech clips only: PANNs embeddings finite, no duplicate rows; PANNs' native AudioSet head separates scream from speech at AUC 0.866, so the forward pass works; 1207/2048 dims have zero variance on these clips (consistent with ReLU sparsity; not treated as a bug). CLAP classifies 14 of PANNs' 20 errors correctly, and several errors are clips whose content visibly does not match the class label (title inspection, post hoc): label contamination.
 - Decision: the gate is applied per encoder; the 0.90 threshold is NOT lowered. CLAP passes and is the primary embedding. PANNs is reported for tasks A and B but labelled "failed sanity gate; exploratory" and excluded from the H3 verdict. H3 rule otherwise unchanged: supported iff interpretable LR is above chance AND BA(CLAP) - BA(interpretable LR) <= 0.10. H3 now rests on one encoder.
 - Supplementary, descriptive only (not a gate): scream-vs-speech BA on the 81 purified clips (rough_controls_purified.csv, pure == True): CLAP 0.897 [0.831, 0.954], PANNs 0.877 [0.800, 0.939].
+
+
+## Results to date (2026-12-12, original pipeline)
+- **H1, H2 not supported:** all six confirmatory contrasts (Holm p 0.70-1.0); every CI includes 0.
+- **Task A (horror vs tense):** LR BA 0.569, p = 0.075; EBM 0.542, p = 0.178. Gate: near chance.
+- **Task B:** LR 0.573 [0.515, 0.632], p = 0.040; EBM 0.577 [0.522, 0.637], p = 0.0495.
+- **H3 not supported:** CLAP 0.701 vs LR 0.573, gap 0.128 [0.048, 0.207], above the 0.10 margin. PANNs exploratory (Amendment 7).
+
+## Amendment 8 (2026-12-12): methods correction, written after the 03/04 results and a code review of 3d55a79, before any corrected result is computed
+- **Errors:** (1) imputation/scaling were fitted on the whole outer training fold before the inner C search (outer test folds were protected; EBM has no inner search); (2) observed BA averaged 20 seeds but each null score used one seed; Amendment 5 called this conservative, which is not guaranteed; (3) the null shuffled clips independently although only 4/113 (A) and 5/159 (B) uploaders have mixed labels; (4) caches were keyed by name only.
+- **Correction (fearlib/cv_nested.py, sha256 eae77bcbf30a; cv.py unchanged):** preprocessing is fitted inside each inner training fold. Test statistic = mean BA over seeds 0-4, identical for observed and permuted labels. Null: whole uploader label vectors are exchanged among uploaders with the same clip count, which keeps class totals, within-uploader composition and cluster sizes (H0: an uploader's label composition is independent of its clips' features). Permutations: interpretable LR 999, EBM 199, embeddings 199. Cache names carry a data/config/code fingerprint.
+- **Unchanged:** rows, folds, features, embeddings, C grids, 20-seed BA, uploader bootstrap CI, "above chance" rule, gate rule, H3 rule.
+- **Reading:** original results remain the pre-registered record; corrected results are labelled as corrected. Where verdicts differ, both are reported and the article uses the one claiming less. The CLAP/PANNs sanity-gate decision (Amendment 7) is not re-decided.
+- **H1/H2:** their permutation test was also clip-level. It is not rerun because every CI includes 0, so no permutation p-value could make a contrast SUPPORTED under Amendment 4.
+- Ablations remain from the original pipeline (exploratory).
+
+## Amendment 9 (2026-12-12): confound controls, before any control is computed
+Diagnostics of CLAP's advantage, not hypothesis tests. Same tasks, folds, pipeline and null as Amendment 8; comparator = corrected CLAP results.
+- **C1, metadata only:** LR on log1p(dur_orig), log1p(start_s), lufs_in, peak_limited, silence_frac (999 permutations).
+- **C2, title only:** TF-IDF (word 1-2 grams, min_df = 2, sublinear tf, file extensions removed), C in {0.01, 0.1, 1, 10, 100} (199 permutations).
+- **Reading C1/C2:** "comparable to CLAP" iff above chance AND BA >= BA(CLAP) - 0.03; "partial signal" iff above chance but lower; else "no detected signal". CLAP never receives titles, so C2 measures how labels track uploader text, not what CLAP uses.
+- **C3:** CLAP was trained on LAION-Audio-630K, which includes Freesound and was assembled by 2022-11-05. Corrected out-of-fold predictions are split by Freesound upload date at 2023-01-01; CLAP BA, LR BA and paired gap are reported per side if the later side has >= 15 clips per class. A later-side CLAP CI above 0.5 means separability does not depend on clips CLAP could have trained on; a CI including 0.5 is inconclusive.
+
+## Run order
+pipeline.ipynb runs the analysis from the frozen clips: feature check, H1/H2 reproduction, embeddings, corrected classification, confound controls, figure. Data collection and matching were done in the earlier notebooks. Older amendments use their original file names.
